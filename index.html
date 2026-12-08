@@ -61,6 +61,23 @@ body{
   animation:drift-light 30s ease-in-out infinite alternate;
 }
 @keyframes drift-light{ from{ transform:translate3d(-5vw,-3vh,0) } to{ transform:translate3d(5vw,3vh,0) } }
+/* liquid glass: soft colour blobs drifting behind the card, so the glass has something to show through */
+.blob{
+  position:absolute; border-radius:50%; filter:blur(30px); opacity:.9;
+  animation:blob-drift 22s ease-in-out infinite alternate;
+}
+.b1{ width:52vmin; height:52vmin; left:calc(50% - 52vmin); top:calc(50% - 42vmin);
+     background:radial-gradient(closest-side, #2f6bff 0%, rgba(47,107,255,.5) 45%, rgba(47,107,255,0)); }
+.b2{ width:48vmin; height:48vmin; left:calc(50% + 6vmin);  top:calc(50% - 6vmin);
+     background:radial-gradient(closest-side, #9a5cff 0%, rgba(154,92,255,.5) 45%, rgba(154,92,255,0)); animation-duration:27s; animation-delay:-9s; }
+.b3{ width:38vmin; height:38vmin; left:calc(50% - 30vmin); top:calc(50% + 8vmin);
+     background:radial-gradient(closest-side, #17c3d6 0%, rgba(23,195,214,.45) 45%, rgba(23,195,214,0)); animation-duration:31s; animation-delay:-17s; opacity:.7; }
+@media (orientation:portrait){ .blob{ scale:1.7; } }   /* phones: vmin is small, so grow the glow */
+@keyframes blob-drift{
+  0%  { transform:translate3d(0,0,0) scale(1); }
+  50% { transform:translate3d(6vmin,-4vmin,0) scale(1.12); }
+  100%{ transform:translate3d(-5vmin,5vmin,0) scale(.94); }
+}
 .bg-lines{
   position:absolute; inset:-20%;
   background:repeating-linear-gradient(116deg, rgba(205,218,240,.05) 0 1px, transparent 1px 132px);
@@ -135,7 +152,9 @@ body{
   position:absolute; inset:0;
   border-radius:3.4cqw;
   -webkit-backface-visibility:hidden; backface-visibility:hidden;
-  background:#e9edf2;
+  background:rgba(233,237,242,.06);   /* liquid glass: the panels carry the tint */
+  -webkit-backdrop-filter:blur(18px) saturate(170%);
+          backdrop-filter:blur(18px) saturate(170%);
   box-shadow:
     0 1px 1px rgba(0,0,0,.28),
     0 12px 26px -10px rgba(0,0,0,.5),
@@ -164,7 +183,7 @@ body{
   background:
     linear-gradient(122deg, rgba(255,255,255,.06) 0 44%, transparent 44.2%),
     radial-gradient(120% 75% at 0% 0%, rgba(96,150,255,.34), transparent 62%),
-    linear-gradient(168deg, var(--navy-1) 0%, var(--navy-2) 50%, var(--navy-3) 100%);
+    linear-gradient(168deg, rgba(22,58,138,.74) 0%, rgba(13,35,96,.78) 50%, rgba(7,22,61,.84) 100%);
 }
 .dark::before{          /* fine engraved hatch */
   content:""; position:absolute; inset:0; pointer-events:none;
@@ -178,8 +197,8 @@ body{
 /* silver-white panel */
 .light{
   background:
-    radial-gradient(90% 70% at 100% 0%, rgba(255,255,255,.9), transparent 60%),
-    linear-gradient(162deg, #f9fafc 0%, #f1f3f7 52%, #e4e8ee 100%);
+    radial-gradient(90% 70% at 100% 0%, rgba(255,255,255,.7), transparent 60%),
+    linear-gradient(162deg, rgba(249,250,252,.86) 0%, rgba(241,243,247,.8) 52%, rgba(228,232,238,.76) 100%);
 }
 
 /* light sweep — moved by transform only, so it never repaints */
@@ -188,18 +207,27 @@ body{
   background:linear-gradient(112deg,
     transparent 37%,
     rgba(14,34,80,.035) 42%,
-    rgba(255,255,255,.07) 45.5%,
-    rgba(255,255,255,.24) 49%,
-    rgba(255,255,255,.26) 50%,
-    rgba(255,255,255,.07) 54%,
-    transparent 59%);
+    rgba(255,255,255,.1) 45%,
+    rgba(255,255,255,.34) 48.8%,
+    rgba(255,255,255,.4) 50%,
+    rgba(255,255,255,.1) 54.5%,
+    transparent 60%);
   transform:translate3d(calc((var(--hx) - 50%) * .62), 0, 0);
   -webkit-backface-visibility:hidden; backface-visibility:hidden;
   will-change:transform;
 }
 .rim{
   position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:5;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12), inset 0 1px 0 rgba(255,255,255,.4);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,.75),          /* bright top lip */
+    inset 0 -1px 0 rgba(255,255,255,.18),
+    inset 0 0 2.4cqw rgba(255,255,255,.14);          /* soft inner glow, like thick glass */
+}
+.rim::before{          /* glossy edge: bright on two corners, fading in between */
+  content:""; position:absolute; inset:0; border-radius:inherit; padding:1.3px;
+  background:linear-gradient(135deg, rgba(255,255,255,.95), rgba(255,255,255,.18) 30%, rgba(255,255,255,.06) 55%, rgba(255,255,255,.22) 78%, rgba(255,255,255,.8));
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor; mask-composite:exclude;
 }
 
 .layer{ position:relative; z-index:2; transform:translate(var(--px), var(--py)); -webkit-backface-visibility:hidden; backface-visibility:hidden; }
@@ -387,6 +415,7 @@ body{
 
 <div class="bg" aria-hidden="true">
   <div class="bg-light"></div>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
   <div class="bg-lines"></div>
 </div>
 
@@ -486,7 +515,7 @@ body{
       </div>
     </div>
     <p class="under-hint" aria-hidden="true">
-      <span class="touch">Tap card to flip</span><span class="mouse">Click card to flip</span><span class="drag"> · <span class="touch">drag</span><span class="mouse">move</span> to tilt</span>
+      <span class="touch">Tap card to flip</span><span class="mouse">Click card to flip</span><span class="drag"> · <span class="touch">swipe</span><span class="mouse">drag</span> to spin</span>
     </p>
   </div>
 </main>
@@ -600,11 +629,16 @@ const CARD = {
 
   /* ---------- Flip ---------- */
   const card = $("#card"), front = $("#front"), back = $("#back");
-  function flip(){
-    const toBack = !card.classList.contains("flipped");
-    card.classList.toggle("flipped", toBack);
+  let spinning = false;
+  function setSide(toBack){
     front.inert = toBack;  back.inert = !toBack;
     front.setAttribute("aria-hidden", toBack); back.setAttribute("aria-hidden", !toBack);
+  }
+  function flip(){
+    if (spinning) return;
+    const toBack = !card.classList.contains("flipped");
+    card.classList.toggle("flipped", toBack);
+    setSide(toBack);
     const target = (toBack ? back : front).querySelector("[data-flip]");
     if (document.activeElement && document.activeElement.closest("[data-flip]")) target && target.focus({ preventScroll:true });
   }
@@ -619,10 +653,56 @@ const CARD = {
   let tx = 0, ty = 0, cx = 0, cy = 0, lastInput = 0, drag = null, raf = 0;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
+  /* ---------- Coin spin: swipe or drag sideways ---------- */
+  // Spins the card several full turns like a tossed coin, faster swipe = more turns,
+  // and always lands on the other side. Driven frame by frame so the face that is
+  // turned away is switched off exactly when the card goes edge-on (keeps the iOS fix).
+  // axis "Y" = sideways swipe (left/right), axis "X" = vertical swipe (up/down, top over bottom).
+  function spin(axis, dir, speed){
+    if (spinning) return;
+    if (!motionOK) { flip(); return; }
+    spinning = true;
+    const fromBack = card.classList.contains("flipped");
+    const start = fromBack ? 180 : 0;
+    const turns = speed > 1.6 ? 2 : 1;                           // gentle: 1 turn, 2 for a fast swipe
+    const end = start + dir * (turns * 360 + 180);
+    const dur = 1500 + turns * 700;
+    card.style.transition = front.style.transition = back.style.transition = "none";
+    // For a top-over-bottom spin the back must sit on the X axis too, or it would land upside down.
+    if (axis === "X") back.style.transform = "rotateX(180deg)";
+    const t0 = performance.now();
+    const ease = p => 1 - Math.pow(1 - p, 2.6);
+    const step = now => {
+      const p = Math.min(1, (now - t0) / dur);
+      const a = start + (end - start) * ease(p);
+      card.style.transform = "rotate" + axis + "(" + a.toFixed(2) + "deg)";
+      const showFront = Math.cos(a * Math.PI / 180) > 0;
+      front.style.visibility = showFront ? "visible" : "hidden";
+      back.style.visibility  = showFront ? "hidden" : "visible";
+      if (p < 1) { requestAnimationFrame(step); return; }
+      card.classList.toggle("flipped", !fromBack);
+      setSide(!fromBack);
+      card.style.transform = back.style.transform = front.style.visibility = back.style.visibility = "";
+      void card.offsetWidth;                                     // settle before transitions return
+      card.style.transition = front.style.transition = back.style.transition = "";
+      spinning = false;
+    };
+    requestAnimationFrame(step);
+  }
+  let suppressClick = false;
+  tilt.addEventListener("click", e => { if (suppressClick) { e.preventDefault(); e.stopPropagation(); } }, true);
+  tilt.addEventListener("dragstart", e => e.preventDefault());
+
   window.addEventListener("pointermove", e => {
     if (drag && e.pointerId === drag.id) {
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      if (Math.hypot(dx, dy) > 8) drag.moved = true;
+      if (Math.hypot(dx, dy) > (e.pointerType === "mouse" ? 8 : 16)) drag.moved = true;   // fingers wobble: allow more for a tap
+      const now = performance.now(), ddt = now - drag.lt;
+      if (ddt > 0) {
+        drag.vx = drag.vx * 0.6 + ((e.clientX - drag.lx) / ddt) * 0.4;
+        drag.vy = drag.vy * 0.6 + ((e.clientY - drag.ly) / ddt) * 0.4;
+      }
+      drag.lx = e.clientX; drag.ly = e.clientY; drag.lt = now;
       if (e.pointerType !== "mouse") {
         const r = tilt.getBoundingClientRect();
         ty = clamp(dx / r.width * 50, -22, 22);
@@ -639,13 +719,28 @@ const CARD = {
 
   tilt.addEventListener("pointerdown", e => {
     if (e.button !== 0) return;
-    drag = { id:e.pointerId, x:e.clientX, y:e.clientY, t:performance.now(), moved:false, target:e.target };
+    const now = performance.now();
+    drag = { id:e.pointerId, x:e.clientX, y:e.clientY, t:now, lx:e.clientX, ly:e.clientY, lt:now, vx:0, vy:0, moved:false, target:e.target };
   });
   const endDrag = (e, cancelled) => {
     if (!drag || e.pointerId !== drag.id) return;
-    const isTap = !cancelled && !drag.moved && performance.now() - drag.t < 500;
+    const now = performance.now();
+    const isTap = !cancelled && !drag.moved && now - drag.t < 500;
     const onControl = drag.target.closest && drag.target.closest("a, button");
-    if (isTap && !onControl) flip();
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    const sideways = Math.abs(dx) >= Math.abs(dy);
+    const dist = sideways ? Math.abs(dx) : Math.abs(dy);
+    const paused = now - drag.lt > 120;                          // finger stopped before letting go
+    const v = paused ? 0 : Math.abs(sideways ? drag.vx : drag.vy);   // px per ms
+    const r = tilt.getBoundingClientRect();
+    const size = sideways ? r.width : r.height;
+    const fling = !cancelled && (dist > size * 0.3 || (v > 0.5 && dist > 30));
+    if (fling) {
+      if (sideways) spin("Y", Math.sign(dx), v);                 // swipe right/left
+      else spin("X", dy < 0 ? 1 : -1, v);                        // swipe up: top tips away
+
+      suppressClick = true; setTimeout(() => { suppressClick = false; }, 350);
+    } else if (isTap && !onControl) flip();
     if (e.pointerType !== "mouse") { tx = 0; ty = 0; }
     drag = null;
   };
