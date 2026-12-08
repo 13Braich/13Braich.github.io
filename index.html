@@ -662,10 +662,16 @@ const CARD = {
     if (spinning) return;
     if (!motionOK) { flip(); return; }
     spinning = true;
-    const fromBack = card.classList.contains("flipped");
-    const start = fromBack ? 180 : 0;
+    // Start from where the card really is: normally 0 or 180, but a tap-flip may still be turning.
+    const ct = getComputedStyle(card).transform;
+    const m = new DOMMatrix(ct && ct !== "none" ? ct : undefined);
+    let start = Math.atan2(m.m31, m.m11) * 180 / Math.PI;
+    if (Math.abs(Math.sin(start * Math.PI / 180)) > 0.02) axis = "Y";   // mid-flip: keep turning that way, no jump
+    else start = Math.round(start / 180) * 180;
+    const toBack = Math.cos(start * Math.PI / 180) > 0;         // land on the side not showing now
     const turns = speed > 1.6 ? 2 : 1;                           // gentle: 1 turn, 2 for a fast swipe
-    const end = start + dir * (turns * 360 + 180);
+    const raw = start + dir * turns * 360;
+    const end = raw + dir * ((((dir * ((toBack ? 180 : 0) - raw)) % 360) + 360) % 360);
     const dur = 1500 + turns * 700;
     card.style.transition = front.style.transition = back.style.transition = "none";
     // For a top-over-bottom spin the back must sit on the X axis too, or it would land upside down.
@@ -680,8 +686,8 @@ const CARD = {
       front.style.visibility = showFront ? "visible" : "hidden";
       back.style.visibility  = showFront ? "hidden" : "visible";
       if (p < 1) { requestAnimationFrame(step); return; }
-      card.classList.toggle("flipped", !fromBack);
-      setSide(!fromBack);
+      card.classList.toggle("flipped", toBack);
+      setSide(toBack);
       card.style.transform = back.style.transform = front.style.visibility = back.style.visibility = "";
       void card.offsetWidth;                                     // settle before transitions return
       card.style.transition = front.style.transition = back.style.transition = "";
@@ -790,7 +796,8 @@ const CARD = {
 
   /* ---------- Save to contacts (vCard) ---------- */
   const esc = s => String(s).replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/([,;])/g, "\\$1");
-  const fold = line => { let out = "", s = line; while (s.length > 75) { out += s.slice(0, 75) + "\r\n "; s = s.slice(75); } return out + s; };
+  // vCard lines must stay within 75 characters; continuation lines start with a space (1 + 74)
+  const fold = line => { let out = line.slice(0, 75), s = line.slice(75); while (s.length) { out += "\r\n " + s.slice(0, 74); s = s.slice(74); } return out; };
   async function photoLine(){
     if (!CARD.photo) return null;
     try {
