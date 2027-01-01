@@ -1,0 +1,17 @@
+# Claude Code settings (personal, never commit)
+.claude/
+CLAUDE.local.md
+
+# Keys and passwords
+.env
+.env.*
+*.pem
+*.key
+
+# Computer and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+node_modules/
